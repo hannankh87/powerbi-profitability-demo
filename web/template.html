@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoreProfit demo: what a Shopify store really keeps</title>
+<meta name="claude:search" content="Interactive profit dashboard demo for a fictional Shopify store. Switch between four report pages and filter by month, sales channel and product category to see profit after product cost, shipping, fees, returns and ads. Looks like a Power BI report: cards, waterfall, product bars and channel breakdowns.">
+<meta name="description" content="Live demo of a Shopify profit dashboard on a fictional store: profit by product and channel after product cost, shipping, fees, returns and ads.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232D5F4F'/%3E%3Crect x='7' y='17' width='4' height='8' fill='%23FDFBF7'/%3E%3Crect x='14' y='12' width='4' height='13' fill='%23FDFBF7'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23B07A3C'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#F5F1EA;--surface:#FDFBF7;--ink:#25231F;--muted:#5E5A52;--line:#E4DDD0;--green:#2D5F4F;--amber:#B07A3C;--wash:#F0EADF}
+*{box-sizing:border-box}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 18px;display:grid;gap:10px}
+.kicker{font:800 .74rem/1 Inter,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+h1{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.12;margin:0;max-width:24ch}
+.lead{color:var(--muted);max-width:70ch;margin:0}
+.note{display:inline-block;background:var(--wash);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:.85rem;color:var(--muted);width:fit-content}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin:14px 0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 .92rem Inter,Arial,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:3px;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+select,button.reset{font:500 .92rem Inter,Arial,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+button.reset{cursor:pointer}
+.tab:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.canvas{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.canvas svg{display:block;width:100%;min-width:920px;height:auto}
+.hint{font-size:.85rem;color:var(--muted);margin:8px 2px 0}
+section{padding:34px 0 8px}
+h2{font-size:1.45rem;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:1.02rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:.95rem}
+dt{font-weight:700}dd{margin:0;color:var(--muted)}
+.cta{background:var(--green);color:#fff;border-radius:14px;padding:26px 28px;display:grid;gap:10px;margin:30px 0}
+.cta h2{color:#fff;margin:0}.cta p{margin:0;max-width:70ch;color:#E6EFEA}
+.cta a{color:#fff;font-weight:700}
+footer{padding:20px 0 40px;color:var(--muted);font-size:.85rem}
+@media (max-width:640px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="kicker">StoreProfit Kit · live demo</span>
+  <h1>See what your Shopify store actually keeps</h1>
+  <p class="lead">Shopify shows sales and a gross margin. This report goes further: profit for every product and channel after product cost, shipping labels, payment fees, returns and ads, plus a check on costs that changed since you last updated them.</p>
+  <span class="note">Northfield Goods is a fictional store. Every number here is invented.</span>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Report pages">
+    <button class="tab" role="tab" data-page="overview" aria-selected="true">Where the money goes</button>
+    <button class="tab" role="tab" data-page="products" aria-selected="false">Products</button>
+    <button class="tab" role="tab" data-page="channels" aria-selected="false">Channels and ads</button>
+    <button class="tab" role="tab" data-page="costcheck" aria-selected="false">Cost check</button>
+  </div>
+  <div class="filters">
+    <label>From<select id="from"></select></label>
+    <label>To<select id="to"></select></label>
+    <label>Channel<select id="ch"></select></label>
+    <label>Category<select id="cat"></select></label>
+    <button class="reset" id="reset" type="button">Reset</button>
+  </div>
+</div>
+<div class="canvas" id="canvas" role="tabpanel" aria-live="polite"></div>
+<p class="hint">Change a filter and every figure recalculates. Hover a bar to see its value. On a phone, scroll the report sideways.</p>
+
+<section>
+  <h2>What the report answers</h2>
+  <div class="grid">
+    <div class="card"><h3>Which products lose money?</h3><p>A best seller can still lose money once heavy shipping, damaged returns and ads are counted. Here the dinner set brings in the most revenue and ends below zero.</p></div>
+    <div class="card"><h3>Which channel pays for its ads?</h3><p>Sales from Facebook and Instagram look strong until the ad bill is subtracted. The report shows what each $100 of revenue pays for.</p></div>
+    <div class="card"><h3>Are my costs up to date?</h3><p>When a supplier raises prices and the Cost per item field stays the same, Shopify's margin looks better than it is. The cost check finds those products.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How the numbers are worked out</h2>
+  <div class="card">
+  <dl>
+    <dt>Revenue</dt><dd>Product sales minus discounts and refunds, plus shipping charged to customers.</dd>
+    <dt>Product cost</dt><dd>Units sold at the supplier's invoice price for that month. Returned units that went back on the shelf give their cost back; damaged ones do not.</dd>
+    <dt>Shipping and returns</dt><dd>Label cost for every order, plus the postage paid on returns.</dd>
+    <dt>Fees and packaging</dt><dd>Payment fees by gateway (Shopify Payments, PayPal, instalments, card reader) and packaging per order.</dd>
+    <dt>Ads</dt><dd>Daily Meta and Google spend, assigned to the channel it drives and shared across products by their sales in that month.</dd>
+    <dt>Profit after ads</dt><dd>Revenue minus all of the above. Net profit also takes off fixed costs such as the Shopify plan, apps and staff, at store level only.</dd>
+    <dt>Order-level costs</dt><dd>Shipping, fees and packaging are split across the items in an order by each item's share of the order value.</dd>
+  </dl>
+  </div>
+</section>
+
+<div class="cta">
+  <h2>Want this on your own store's numbers?</h2>
+  <p>The report runs on the exports you already have: Shopify orders, your supplier costs and your ad spend. I set it up once in Power BI, then it refreshes each month.</p>
+  <p>See my other work and how to reach me at <a href="https://hannanbi.pages.dev">hannanbi.pages.dev</a>.</p>
+</div>
+
+<footer>Built by Abdul Hannan Khan, Power BI consultant. Demo data is generated by script; no client or real store data is used.</footer>
+</div>
+<script>/*CALCS*/</script>
+<script>/*CHARTS*/</script>
+<script>
+const DATA = /*DATA*/;
+(function(){
+  const M = StoreProfit.model(DATA), MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const $ = id => document.getElementById(id);
+  const opt = (el, items) => el.innerHTML = items.map(([v,l]) => `<option value="${v}">${l}</option>`).join("");
+  opt($("from"), MON.map((m,i)=>[i+1, m+" 2026"])); opt($("to"), MON.map((m,i)=>[i+1, m+" 2026"]));
+  opt($("ch"), [["All","All channels"], ...M.channels.map(c=>[c,c.replace("&","&amp;")])]);
+  opt($("cat"), [["All","All categories"], ...M.cats.map(c=>[c,c])]);
+  const state = {page:"overview", from:1, to:12, ch:"All", cat:"All"};
+  function sync(){ $("from").value=state.from; $("to").value=state.to; $("ch").value=state.ch; $("cat").value=state.cat;
+    document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.page===state.page)); }
+  function draw(){ sync(); $("canvas").innerHTML = StoreProfitCharts.renderPage(StoreProfit, state.page, M, state); }
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{state.page=b.dataset.page; draw();}));
+  $("from").addEventListener("change",e=>{state.from=+e.target.value; if(state.to<state.from) state.to=state.from; draw();});
+  $("to").addEventListener("change",e=>{state.to=+e.target.value; if(state.from>state.to) state.from=state.to; draw();});
+  $("ch").addEventListener("change",e=>{state.ch=e.target.value; draw();});
+  $("cat").addEventListener("change",e=>{state.cat=e.target.value; draw();});
+  $("reset").addEventListener("click",()=>{Object.assign(state,{from:1,to:12,ch:"All",cat:"All"}); draw();});
+  draw();
+})();
+</script>
+</body>
+</html>
