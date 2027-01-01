@@ -1,0 +1,27 @@
+sku,valid_from,unit_cost,source
+NG-K01,2026-01-01,51.2,Supplier invoice
+NG-K01,2026-06-01,60.0,Supplier invoice
+NG-K02,2026-01-01,21.9,Supplier invoice
+NG-K03,2026-01-01,57.5,Supplier invoice
+NG-K04,2026-01-01,7.8,Supplier invoice
+NG-K05,2026-01-01,15.0,Supplier invoice
+NG-K06,2026-01-01,18.1,Supplier invoice
+NG-B01,2026-01-01,23.8,Supplier invoice
+NG-B02,2026-01-01,11.9,Supplier invoice
+NG-B03,2026-01-01,5.1,Supplier invoice
+NG-B04,2026-01-01,33.8,Supplier invoice
+NG-C01,2026-01-01,8.5,Supplier invoice
+NG-C01,2026-09-01,10.4,Supplier invoice
+NG-C02,2026-01-01,8.5,Supplier invoice
+NG-C02,2026-09-01,10.4,Supplier invoice
+NG-C03,2026-01-01,11.2,Supplier invoice
+NG-C04,2026-01-01,27.5,Supplier invoice
+NG-T01,2026-01-01,38.8,Supplier invoice
+NG-T01,2026-08-01,48.0,Supplier invoice
+NG-T02,2026-01-01,13.1,Supplier invoice
+NG-T03,2026-01-01,11.2,Supplier invoice
+NG-T04,2026-01-01,78.8,Supplier invoice
+NG-K07,2026-01-01,10.0,Supplier invoice
+NG-G02,2026-01-01,26.2,Supplier invoice
+NG-G03,2026-01-01,6.9,Supplier invoice
+NG-G04,2026-01-01,6.2,Supplier invoice
